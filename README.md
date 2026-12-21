@@ -6,6 +6,10 @@ A [miracle-wm](https://github.com/mattkae/miracle-wm) plugin that blurs unfocuse
 
 When a window loses focus it receives a horizontal-then-vertical Gaussian blur (radius 15px, sigma 5). When it regains focus the blur is removed. Attached (tiled) windows are unaffected.
 
+## Requirements
+
+- miracle-wm 0.13.0 or newer.
+
 ## Installation
 
 Download and install the latest stable release:
