@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 
 // Two-pass separable Gaussian blur. A 2D Gaussian factors into a horizontal
 // then a vertical 1D pass, turning an O(radius^2) single-pass blur into
-// O(radius): pass 0 blurs along x, pass 1 reads that result as `tex` and blurs
+// O(radius): pass 0 blurs along x, pass 1 reads that result with `src` and blurs
 // along y. Radius/sigma are in pixels, so the blur is consistent at any window
 // size. Each tap is clamped to the texture edge so border texels don't wrap.
 const RADIUS: f32 = 15.0;
@@ -13,11 +13,11 @@ const SIGMA: f32 = 5.0;
 fn blur_pass(axis: &str) -> String {
     format!(
         "
-vec4 sample_to_rgba(in vec2 texcoord) {{
+vec4 effect(vec2 uv) {{
     const float RADIUS = {RADIUS:.1};
     const float SIGMA  = {SIGMA:.1};
 
-    vec2 texel = 1.0 / surfaceSize;
+    vec2 texel = 1.0 / u_size;
     vec2 lo = 0.5 * texel;
     vec2 hi = 1.0 - 0.5 * texel;
     vec4 color = vec4(0.0);
@@ -25,8 +25,7 @@ vec4 sample_to_rgba(in vec2 texcoord) {{
 
     for (float i = -RADIUS; i <= RADIUS; i += 1.0) {{
         float w = exp(-(i * i) / (2.0 * SIGMA * SIGMA));
-        vec2 uv = clamp(texcoord + {axis} * texel, lo, hi);
-        color += texture2D(tex, uv) * w;
+        color += src(clamp(uv + {axis} * texel, lo, hi)) * w;
         total += w;
     }}
     return color / total;
